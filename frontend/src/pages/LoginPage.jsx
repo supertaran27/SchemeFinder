@@ -1,0 +1,16 @@
+import { Leaf, LockKeyhole, Phone } from 'lucide-react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api } from '../services/api'
+import { useAuth } from '../context/AuthContext'
+import { BusyButton, ErrorMessage } from '../components/Feedback'
+
+export default function LoginPage() {
+  const { t } = useTranslation(); const { authenticate, token } = useAuth(); const navigate = useNavigate(); const [phone, setPhone] = useState(''); const [pin, setPin] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('')
+  if (token) return <Navigate to="/" replace />
+  const submit = async (event) => { event.preventDefault(); setBusy(true); setError(''); try { authenticate(await api.login({ phone, pin })); navigate('/') } catch (cause) { setError(cause.message) } finally { setBusy(false) } }
+  return <AuthFrame title={t('login')}><form onSubmit={submit} className="space-y-5"><label className="label">{t('phone')}<span className="relative block"><Phone className="pointer-events-none absolute left-3 top-4 h-4 w-4 text-ink/45" /><input className="field pl-10" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91 98765 43210" required /></span></label><label className="label">{t('pin')}<span className="relative block"><LockKeyhole className="pointer-events-none absolute left-3 top-4 h-4 w-4 text-ink/45" /><input className="field pl-10" type="password" inputMode="numeric" pattern="\d{4}" maxLength="4" value={pin} onChange={(event) => setPin(event.target.value)} required /></span></label>{error && <ErrorMessage message={error} />}<BusyButton type="submit" busy={busy} className="btn-primary w-full">{t('login')}</BusyButton></form><p className="mt-6 text-center text-sm text-ink/60">{t('newAccount')} <Link className="font-semibold text-moss underline" to="/signup">{t('signup')}</Link></p></AuthFrame>
+}
+
+export function AuthFrame({ title, children }) { const { t } = useTranslation(); return <main className="grid min-h-screen bg-paper lg:grid-cols-2"><section className="hidden bg-moss p-12 text-white lg:flex lg:flex-col"><div className="flex items-center gap-3 text-xl font-bold"><span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-moss"><Leaf /></span>{t('appName')}</div><div className="my-auto max-w-md"><p className="mb-5 text-sm font-semibold uppercase tracking-[.18em] text-sage">{t('rulesDecide')}</p><h1 className="text-5xl leading-tight">{t('tagline')}</h1><p className="mt-6 max-w-sm leading-7 text-white/75">A clear, respectful way to discover prototype scheme information and prepare before you apply.</p></div><p className="text-sm text-white/65">{t('disclaimer')}</p></section><section className="flex items-center justify-center p-5 sm:p-10"><div className="w-full max-w-md"><div className="mb-10 flex items-center gap-2 lg:hidden"><span className="grid h-10 w-10 place-items-center rounded-xl bg-moss text-white"><Leaf /></span><span className="font-bold">{t('appName')}</span></div><h1 className="text-4xl">{title}</h1><p className="mt-3 text-sm leading-6 text-ink/60">{t('demoData')}</p><div className="mt-8">{children}</div></div></section></main> }
